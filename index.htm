@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoşgeldiniz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+
+    /* klavye şekil geçişi */
+    #chaos-card {
+      transition: border-radius .25s, transform .25s, background .25s,
+                  box-shadow .25s, border-color .25s, padding .25s;
+    }
+
+    /* ════════════════════════════════
+       EKRAN 2 — HUZURSUZ (mantık cehennemi)
+    ════════════════════════════════ */
+    #screen-dark {
+      display: none; position: fixed; inset: 0; z-index: 90;
+      background: #f8f9fa; overflow-y: auto;
+    }
+    /* Ani döndürme */
+    @keyframes flip180 {
+      0%,89%,100% { transform: rotate(0deg); }
+      90%,99%     { transform: rotate(180deg); }
+    }
+    #dark-content.flipping { animation: flip180 4s ease-in-out; }
+
+    /* Sahte BSOD */
+    #bsod {
+      display:none; position:fixed; inset:0; background:#0050ef;
+      z-index:999; align-items:center; justify-content:center;
+      font-family:'Courier New',monospace; color:#fff; padding:60px;
+      flex-direction:column; gap:16px;
+    }
+    #bsod.show { display:flex; }
+
+    /* Ani kırmızı banner */
+    #panic-banner {
+      display:none; position:fixed; top:0; left:0; right:0; z-index:500;
+      background:#dc2626; color:#fff; padding:14px;
+      font-size:22px; font-weight:900; text-align:center;
+      animation: none;
+    }
+    @keyframes bannerIn { from{transform:translateY(-100%)} to{transform:translateY(0)} }
+
+    /* İmkansız şifre meter */
+    #impossible-bar { height:6px; border-radius:3px; transition:width .3s,background .3s; }
+
+    /* d-input normal görünüm */
+    .d-inp {
+      width:100%; border:1px solid #d1d5db; border-radius:8px;
+      padding:10px 12px; font-size:14px; color:#111827; outline:none;
+      background:#fff; transition:border-color .2s;
+    }
+    .d-inp:focus { border-color:#6366f1; box-shadow:0 0 0 3px rgba(99,102,241,.1); }
+    .d-inp.err   { border-color:#ef4444; }
+    .d-lbl { font-size:13px; font-weight:500; color:#374151; display:block; margin-bottom:4px; }
+    .d-hint { font-size:11px; color:#6b7280; margin-top:3px; }
+    .d-err  { font-size:11px; color:#ef4444; margin-top:3px; display:none; }
+
+    /* ════════════════════════════════
+       EKRAN 3 — EPİLEPSİ (huzurlu)
+    ════════════════════════════════ */
+    /* Hafifletilmiş arka plan — yavaş renk döngüsü */
+    @keyframes strobe {
+      0%   { background-color:#6d28d9 }
+      20%  { background-color:#db2777 }
+      40%  { background-color:#0ea5e9 }
+      60%  { background-color:#059669 }
+      80%  { background-color:#d97706 }
+      100% { background-color:#6d28d9 }
+    }
+    @keyframes bgstripes {
+      from { background-position: 0 0; }
+      to   { background-position: 60px 60px; }
+    }
+    #screen-chaos {
+      display:block; position:fixed; inset:0; z-index:90;
+      animation: strobe 4s ease-in-out infinite;
+      overflow:hidden;
+    }
+    /* Hafif diyagonal çizgi deseni */
+    #screen-chaos::before {
+      content:'';
+      position:fixed; inset:0;
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 2px,
+        transparent 2px, transparent 30px
+      );
+      animation: bgstripes 3s linear infinite;
+      pointer-events:none;
+    }
+    /* Flaş overlay — çok daha naif */
+    #chaos-flashw {
+      position:fixed; inset:0; background:#fff; pointer-events:none;
+      opacity:0; animation: chaosflash 6s ease-in-out infinite; z-index:2;
+    }
+    @keyframes chaosflash {
+      0%,88%,100%{opacity:0} 90%,96%{opacity:.12}
+    }
+    #chaos-flashb { display:none; }
+
+    /* Form kartı sallanma */
+    @keyframes form-sway {
+      0%  { transform: translateX(0px)   rotate(0deg);   }
+      15% { transform: translateX(-6px)  rotate(-.4deg); }
+      30% { transform: translateX(7px)   rotate(.5deg);  }
+      45% { transform: translateX(-4px)  rotate(-.2deg); }
+      60% { transform: translateX(5px)   rotate(.3deg);  }
+      80% { transform: translateX(-3px)  rotate(-.3deg); }
+      100%{ transform: translateX(0px)   rotate(0deg);   }
+    }
+    #chaos-card {
+      animation: form-sway 5s ease-in-out infinite;
+    }
+
+    /* Ödeme popup */
+    .pay-popup {
+      position: fixed; z-index: 500;
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      padding: 24px; width: 320px;
+      border-top: 4px solid #f59e0b;
+      animation: popIn .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes popIn {
+      from { transform: scale(.6) translateY(20px); opacity:0; }
+      to   { transform: scale(1)  translateY(0);    opacity:1; }
+    }
+
+    /* Ortak kart stili */
+    @keyframes sway {
+      0%,100%{ transform:rotate(-.3deg) } 50%{ transform:rotate(.3deg) }
+    }
+    .form-card {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      position: relative; z-index:10;
+      animation: sway 8s ease-in-out infinite;
+    }
+    .form-card-dark {
+      background: rgba(15,15,25,0.92);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #e5e7eb;
+    }
+
+    /* Form ortak */
+    @keyframes jiggle {
+      0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)}
+    }
+    .jiggle{ animation:jiggle .3s ease; }
+    @keyframes driftPulse {
+      0%{box-shadow:0 0 0 0 rgba(239,68,68,0)} 100%{box-shadow:0 0 0 3px rgba(239,68,68,.4)}
+    }
+    .drifting{ animation:driftPulse .5s ease forwards; }
+
+    #submit-btn{
+      position:fixed; bottom:36px; right:36px;
+      transition:top .12s,left .12s,bottom .12s,right .12s;
+      z-index:60;
+    }
+    #strength-bar{ height:4px; border-radius:2px; transition:width .3s,background-color .3s; }
+    .field-label{ transition:opacity .25s; }
+
+    /* Dark ekran input */
+    .dark-input {
+      width:100%; background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.15);
+      border-radius:8px; padding:10px 12px;
+      font-size:14px; color:#e5e7eb;
+      outline:none;
+    }
+    .dark-input:focus{ border-color:rgba(139,92,246,.7); box-shadow:0 0 0 2px rgba(139,92,246,.2); }
+    .dark-input::placeholder{ color:rgba(255,255,255,.25); }
+
+    .dark-label{ font-size:13px; font-weight:500; color:#9ca3af; display:block; margin-bottom:4px; }
+
+    /* ════ FOTOĞRAFLAR ════ */
+    .bg-photo {
+      position: fixed; border-radius: 10px; pointer-events: none; z-index: 5;
+      box-shadow: 0 8px 32px rgba(0,0,0,.25); opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+    @keyframes photo-drift {
+      0%,100% { transform: translateY(0px)   rotate(var(--r,0deg)); }
+      50%      { transform: translateY(-18px) rotate(calc(var(--r,0deg) * -1)); }
+    }
+
+    /* ════ FORM HAREKET ════ */
+    @keyframes card-wander {
+      0%  { transform: translate(0px,   0px)   rotate(0deg);    }
+      20% { transform: translate(6px,  -8px)   rotate(.4deg);   }
+      40% { transform: translate(-5px,  5px)   rotate(-.3deg);  }
+      60% { transform: translate(8px,   3px)   rotate(.2deg);   }
+      80% { transform: translate(-4px, -6px)   rotate(-.5deg);  }
+      100%{ transform: translate(0px,   0px)   rotate(0deg);    }
+    }
+    #dark-card-wrap { animation: card-wander 9s ease-in-out infinite; }
+
+    @keyframes card-jolt {
+      0%,100%{ transform:translate(0,0) rotate(0deg); }
+      15%{ transform:translate(-12px,6px)  rotate(-2deg); }
+      30%{ transform:translate(14px,-8px)  rotate(2deg); }
+      45%{ transform:translate(-8px,4px)   rotate(-1deg); }
+      60%{ transform:translate(6px,-3px)   rotate(1deg); }
+    }
+    .jolting { animation: card-jolt .5s ease !important; }
+
+    /* ════ BİLDİRİMLER ════ */
+    #notif-dock {
+      position: fixed; bottom: 20px; right: 20px; z-index: 800;
+      display: flex; flex-direction: column-reverse; gap: 10px;
+      pointer-events: none; width: 300px;
+    }
+    .n-toast {
+      background: #fff; border-radius: 12px; padding: 12px 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.18); border: 1px solid #e5e7eb;
+      pointer-events: all; cursor: pointer; overflow: hidden;
+      animation: toastSlide .35s cubic-bezier(.22,1,.36,1);
+      transition: opacity .4s, transform .4s;
+      position: relative;
+    }
+    @keyframes toastSlide {
+      from { transform: translateX(120%); opacity: 0; }
+      to   { transform: translateX(0);    opacity: 1; }
+    }
+    .n-toast.hide { opacity:0; transform:translateX(60%); }
+    .n-toast-img { width:100%; height:72px; object-fit:cover; border-radius:6px; margin-top:8px; }
+    .n-toast-app { font-size:10px; color:#9ca3af; font-weight:600; text-transform:uppercase;
+                   letter-spacing:.06em; margin-bottom:3px; }
+    .n-toast-title { font-size:13px; font-weight:700; color:#111827; }
+    .n-toast-body  { font-size:12px; color:#6b7280; margin-top:2px; line-height:1.4; }
+
+    /* ════ JUMPSCARE ════ */
+    #jumpscare {
+      display: none; position: fixed; inset: 0; z-index: 9999;
+      background: #000; align-items: center; justify-content: center;
+      flex-direction: column;
+    }
+    #jumpscare.show { display: flex; }
+    @keyframes js-scale {
+      from { transform: scale(.2) rotate(-15deg); opacity:0; }
+      to   { transform: scale(1)  rotate(0deg);   opacity:1; }
+    }
+    #js-img { max-width: 90vw; max-height: 80vh; border-radius: 8px;
+              animation: js-scale .15s ease-out; }
+    #js-text { font-size: 64px; font-weight: 900; color: #fff; margin-top: 16px;
+               text-shadow: 0 0 40px #ff003c; animation: js-scale .15s ease-out; }
+
+    /* ── İMLEÇ LEKE ── */
+    #cursor-blob {
+      position: fixed; pointer-events: none; z-index: 9000;
+      width: 130px; height: 90px; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 75%);
+      transform: translate(-50%, -50%);
+      transition: left .04s linear, top .04s linear, width .3s, height .3s, opacity .3s;
+      mix-blend-mode: multiply;
+    }
+    body.cursor-big #cursor-blob { width: 200px; height: 140px; }
+
+    /* ── YANLIŞ İPUCU ── */
+    #cursor-tip {
+      position: fixed; pointer-events: none; z-index: 8999;
+      background: #1f2937; color: #f9fafb; font-size: 11px; font-weight: 500;
+      padding: 6px 10px; border-radius: 8px; max-width: 200px; line-height: 1.4;
+      box-shadow: 0 4px 14px rgba(0,0,0,.35);
+      opacity: 0; transition: opacity .2s;
+      white-space: normal;
+    }
+    #cursor-tip.show { opacity: 1; }
+    #cursor-tip::before {
+      content: ''; position: absolute; top: -5px; left: 12px;
+      border: 5px solid transparent; border-bottom-color: #1f2937;
+      border-top: none;
+    }
+
+    /* ── FORM BLUR ── */
+    @keyframes formBlurPulse {
+      0%,100% { filter: blur(0px); }
+      50%      { filter: blur(3.5px); }
+    }
+    .card-blur { animation: formBlurPulse .5s ease forwards !important; }
+
+    /* ── YAPIŞKAN NOT ── */
+    #sticky-note {
+      position: fixed; z-index: 450; width: 200px;
+      background: #fef08a; border-radius: 4px 4px 4px 16px;
+      padding: 14px; font-size: 12px; color: #713f12; line-height: 1.6;
+      box-shadow: 3px 4px 12px rgba(0,0,0,.2);
+      transform: rotate(2.5deg);
+      font-family: 'Comic Sans MS', cursive;
+      animation: stickyFloat 7s ease-in-out infinite;
+      cursor: grab;
+    }
+    @keyframes stickyFloat {
+      0%,100% { transform: rotate(2.5deg) translateY(0); }
+      50%      { transform: rotate(2.5deg) translateY(-8px); }
+    }
+    #sticky-note strong { display: block; margin-bottom:6px; font-size:13px; }
+
+    /* ── EKRAN BOZULMA KATLARI ── */
+    #blur-overlay {
+      position: fixed; inset: 0; z-index: 8975;
+      pointer-events: none;
+      background: rgba(0,0,0,.001); /* backdrop-filter çalışsın diye */
+      backdrop-filter: blur(0px) brightness(1);
+      -webkit-backdrop-filter: blur(0px) brightness(1);
+      transition: none;
+    }
+    #pixel-canvas {
+      position: fixed; inset: 0; z-index: 8974;
+      pointer-events: none; opacity: 0;
+      image-rendering: pixelated;
+    }
+
+    /* ── HAMAM BÖCEĞİ ── */
+    .bug-el {
+      position: fixed; pointer-events: none; z-index: 8985;
+      font-size: 26px; line-height: 1; user-select: none;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,.6));
+      transform-origin: center;
+      will-change: transform, left, top;
+    }
+    @keyframes bugJsAnim {
+      0%   { transform: scale(.05) rotate(-540deg); opacity:0; }
+      60%  { transform: scale(1.15) rotate(10deg);  opacity:1; }
+      100% { transform: scale(1)   rotate(0deg);    opacity:1; }
+    }
+    @keyframes screenShake {
+      0%,100%{ transform:translate(0,0); }
+      15%{ transform:translate(-10px, 5px); }
+      30%{ transform:translate(10px,-6px); }
+      50%{ transform:translate(-7px, 4px); }
+      70%{ transform:translate(7px,-3px);  }
+      85%{ transform:translate(-4px, 2px); }
+    }
+    #bug-jumpscare {
+      display:none; position:fixed; inset:0; z-index:9997;
+      background:#0a0a0a;
+      align-items:center; justify-content:center; flex-direction:column;
+      cursor:pointer;
+    }
+    #bug-jumpscare.show { display:flex; }
+    #bug-js-body {
+      font-size: min(42vw,42vh);
+      line-height:1;
+      animation: bugJsAnim .28s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes bugTextPop {
+      from { opacity:0; transform:scale(.4) translateY(30px); }
+      to   { opacity:1; transform:scale(1) translateY(0); }
+    }
+    #bug-js-label {
+      color:#fff; font-size:clamp(20px,4vw,40px); font-weight:900;
+      margin-top:12px; text-shadow:0 0 40px #ff2200;
+      animation: bugTextPop .3s .2s ease both;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     EKRAN 1 — SORU
+════════════════════════════════════════════ -->
+
+
+<!-- BLUR OVERLAY -->
+<div id="blur-overlay"></div>
+<!-- PİKSEL CANVAS -->
+<canvas id="pixel-canvas"></canvas>
+
+<!-- HAMAM BÖCEĞİ JUMPSCARE -->
+<div id="bug-jumpscare" onclick="closeBugJumpscare()">
+  <div id="bug-js-body">🪳</div>
+  <div id="bug-js-label">HAMAM BÖCEĞİ!</div>
+  <p style="color:rgba(255,255,255,.35);font-size:12px;margin-top:16px;">tıkla</p>
+</div>
+
+<!-- İMLEÇ LEKE -->
+<div id="cursor-blob"></div>
+
+<!-- YANLIŞ İPUCU -->
+<div id="cursor-tip"></div>
+
+<!-- YAPIŞKAN NOT -->
+<div id="sticky-note" style="top:30%;right:24px;">
+  <strong>📝 Hatırlatma</strong>
+  Şifreyi unutma.<br>
+  (Hangisi şifreydi?)<br>
+  Not: Bu form geçici.
+</div>
+
+<!-- FOTOĞRAF ARKA PLAN KATI -->
+<div id="photo-layer" style="position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden;"></div>
+
+<!-- BİLDİRİM DOCK -->
+<div id="notif-dock"></div>
+
+<!-- JUMPSCARE OVERLAY -->
+<div id="jumpscare" onclick="closeJumpscare()">
+  <img id="js-img" src="" alt="" />
+  <div id="js-text"></div>
+  <p style="font-size:14px;color:rgba(255,255,255,.5);margin-top:12px;">Tıkla ve kaç.</p>
+</div>
+
+<!-- ANİ KIRMIZI BANNER -->
+<div id="panic-banner">⚠️ LÜTFEN FORMU DOLDURMAYA DEVAM EDİN ⚠️</div>
+
+<!-- BSOD -->
+<div id="bsod">
+  <div style="font-size:80px;">:(</div>
+  <div style="font-size:28px;font-weight:700;">Bilgisayarınızda bir sorun oluştu.</div>
+  <div style="font-size:14px;opacity:.8;max-width:500px;text-align:center;line-height:1.8;">
+    Hesap bilgileriniz toplandı ve işleme alındı.<br>
+    Hata kodu: <strong>FORM_SUBMIT_SUCCESSFUL_MAYBE</strong>
+  </div>
+  <div style="font-size:13px;margin-top:24px;opacity:.6;">Yeniden başlatılıyor… (hiçbir zaman)</div>
+  <button onclick="document.getElementById('bsod').classList.remove('show')"
+    style="margin-top:32px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);
+           padding:10px 28px;border-radius:6px;font-size:13px;cursor:pointer;">
+    Kapat (çalışmaz)
+  </button>
+</div>
+
+<!-- ════════════════════════════════════════════
+     EKRAN 2 — HUZURSUZ (mantık cehennemi)
+════════════════════════════════════════════ -->
+<div id="screen-dark" style="display:none;">
+<div id="dark-content"
+  style="min-height:100vh;display:flex;align-items:flex-start;
+         justify-content:center;padding:32px 16px 80px;">
+
+  <div id="dark-card-wrap" style="width:100%;max-width:480px;">
+  <div style="background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.08);
+              width:100%;padding:32px;border:1px solid #e5e7eb;">
+
+    <!-- Resmi başlık -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px;">
+      <div style="background:#1d4ed8;border-radius:8px;width:36px;height:36px;
+                  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:18px;">T</div>
+      <div>
+        <div style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;">Türkiye Cumhuriyeti</div>
+        <div style="font-size:15px;font-weight:700;color:#111827;">Vatandaş Kayıt Portalı</div>
+      </div>
+    </div>
+    <div style="height:1px;background:#e5e7eb;margin:16px 0;"></div>
+
+    <!-- Adım göstergesi — sahte -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <span style="font-size:12px;color:#6b7280;">Adım <span id="step-num">1</span> / 47</span>
+      <span style="font-size:11px;color:#9ca3af;" id="step-eta">Tahmini süre: 4 saat 12 dakika</span>
+    </div>
+
+    <form onsubmit="return false;" id="dark-form" style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Ad — normal görünür, gereksinim garip -->
+      <div>
+        <label class="d-lbl">Ad Soyad <span style="color:#ef4444">*</span></label>
+        <input id="d-name" type="text" autocomplete="off" class="d-inp"
+          placeholder="Soyadınızı büyük, adınızı küçük harf ile girin"
+          oninput="dCheck('d-name')" onblur="dBlurName(this)" />
+        <p class="d-hint">Örnek: YILMAZ mehmet (soyadı büyük, ad küçük zorunlu)</p>
+        <p id="derr-name" class="d-err"></p>
+      </div>
+
+      <!-- E-posta — @ yasak -->
+      <div>
+        <label class="d-lbl">E-posta <span style="color:#ef4444">*</span></label>
+        <input id="d-email" type="text" autocomplete="off" class="d-inp"
+          placeholder="E-posta adresinizi girin"
+          oninput="dCheckEmail(this)" />
+        <p class="d-hint">⚠️ @ işareti <strong>KULLANMAYIN</strong>. Sistem otomatik ekler.</p>
+        <p id="derr-email" class="d-err"></p>
+      </div>
+
+      <!-- Şifre — çelişkili gereksinimler -->
+      <div>
+        <label class="d-lbl">Şifre <span style="color:#ef4444">*</span></label>
+        <input id="d-pass" type="password" class="d-inp"
+          placeholder="Şifrenizi girin"
+          oninput="dCheckPass(this)" />
+        <div style="background:#f3f4f6;border-radius:4px;height:4px;margin-top:6px;overflow:hidden;">
+          <div id="impossible-bar" style="width:0%;background:#ef4444;"></div>
+        </div>
+        <p class="d-hint" style="margin-top:4px;">
+          Gereksinimler: En az <strong>47</strong> karakter •
+          En fazla <strong>8</strong> karakter •
+          Büyük harf • Küçük harf • Rakam • Özel karakter •
+          Boşluk <strong>kullanmayın</strong> • Boşluk <strong>zorunlu</strong>
+        </p>
+        <p id="derr-pass" class="d-err"></p>
+      </div>
+
+      <!-- Doğum tarihi — sadece gelecek kabul ediliyor -->
+      <div>
+        <label class="d-lbl">Doğum Tarihi <span style="color:#ef4444">*</span></label>
+        <input id="d-dob" type="date" class="d-inp" onchange="dCheckDob(this)" />
+        <p class="d-hint">Geçmiş tarihler kabul edilmemektedir.</p>
+        <p id="derr-dob" class="d-err"></p>
+      </div>
+
+      <!-- Telefon — 0 ile başlama -->
+      <div>
+        <label class="d-lbl">Telefon <span style="color:#ef4444">*</span></label>
+        <input id="d-phone" type="text" autocomplete="off" class="d-inp"
+          placeholder="Telefon numaranızı girin"
+          oninput="dCheckPhone(this)" />
+        <p class="d-hint">⚠️ <strong>0 ile başlamayın.</strong> (Ülke kodu eklemeyin.)</p>
+        <p id="derr-phone" class="d-err"></p>
+      </div>
+
+      <!-- Güvenlik sorusu -->
+      <div>
+        <label class="d-lbl">Güvenlik Sorusu</label>
+        <select class="d-inp" style="cursor:pointer;" onchange="return false;">
+          <option value="">— Soru seçin —</option>
+          <option disabled>Annenizin kızlık soyadı nedir?</option>
+          <option disabled>İlk evcil hayvanınızın adı nedir?</option>
+          <option disabled>Doğduğunuz şehir neresidir?</option>
+        </select>
+        <p class="d-hint">Yalnızca ilk seçenek aktiftir. Diğerleri yakında eklenecek.</p>
+      </div>
+      <div>
+        <label class="d-lbl">Güvenlik Sorusu Cevabı</label>
+        <input id="d-secans" type="text" autocomplete="off" class="d-inp"
+          placeholder="Cevabınızı girin" onblur="dCheckSecAns(this)" />
+        <p id="derr-secans" class="d-err"></p>
+      </div>
+
+      <!-- CAPTCHA -->
+      <div style="border:1px solid #e5e7eb;border-radius:8px;padding:14px;background:#fafafa;">
+        <p style="font-size:12px;font-weight:600;color:#374151;margin-bottom:10px;">
+          Robot olmadığınızı doğrulayın
+        </p>
+        <p style="font-size:11px;color:#6b7280;margin-bottom:8px;">
+          Trafik ışığı içeren tüm kareleri seçin:
+        </p>
+        <div id="captcha-grid"
+          style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:10px;">
+        </div>
+        <button type="button" onclick="dCheckCaptcha()"
+          style="font-size:12px;color:#6b7280;background:none;border:1px solid #d1d5db;
+                 border-radius:6px;padding:6px 14px;cursor:pointer;">
+          Doğrula
+        </button>
+        <p id="derr-captcha" class="d-err"></p>
+      </div>
+
+      <!-- Robot değilim — çift olumsuz -->
+      <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;
+                  background:#fef9c3;border-radius:8px;border:1px solid #fde047;">
+        <input type="checkbox" id="d-robot" style="margin-top:2px;width:16px;height:16px;flex-shrink:0;"
+          onchange="dCheckRobot(this)" />
+        <label for="d-robot" style="font-size:13px;color:#713f12;line-height:1.5;">
+          Bu kutucuğu <strong>sadece robotlar</strong> işaretler.
+          İşaretlemek ya da işaretlememek eşdeğer sonuç doğurur.
+        </label>
+      </div>
+
+      <!-- Zorunlu boş alan -->
+      <div>
+        <label class="d-lbl">
+          Açıklama <span style="color:#ef4444">*</span>
+          <span style="color:#6b7280;font-weight:400;">(zorunlu)</span>
+        </label>
+        <input id="d-blank" type="text" class="d-inp"
+          placeholder="Bu alanı boş bırakın"
+          oninput="dCheckBlank(this)" />
+        <p class="d-hint">Bu alan boş bırakılmalıdır. Zorunludur.</p>
+        <p id="derr-blank" class="d-err"></p>
+      </div>
+
+      <!-- Kayıt butonu -->
+      <button type="button" id="d-submit"
+        onmouseenter="dSubmitHover(this)" onmouseleave="dSubmitLeave(this)"
+        onclick="darkSubmit()"
+        style="background:#1d4ed8;color:#fff;padding:13px;border-radius:8px;
+               font-weight:700;font-size:15px;cursor:pointer;border:none;
+               transition:background .2s;">
+        Kayıt Ol
+      </button>
+
+    </form>
+
+    <p style="font-size:10px;color:#9ca3af;margin-top:16px;text-align:center;line-height:1.6;">
+      Formu göndererek <u>kullanım koşullarını</u> kabul etmiş sayılırsınız.<br>
+      Kullanım koşulları 847 sayfadır. Özet: "Hayır."
+    </p>
+
+  </div>
+  </div><!-- /dark-card-wrap -->
+</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     EKRAN 3 — EPİLEPSİ (huzurlu dedikten sonra)
+════════════════════════════════════════════ -->
+<div id="screen-chaos">
+  <div id="chaos-flashw"></div>
+  <div id="chaos-flashb"></div>
+
+  <div style="position:relative;z-index:10;min-height:100vh;
+              display:flex;align-items:center;justify-content:center;padding:16px;">
+    <div id="chaos-card" class="form-card rounded-2xl shadow-2xl w-full p-8" style="max-width:440px;">
+
+      <h1 class="text-2xl font-bold text-gray-800 mb-1">Hesap Oluştur</h1>
+      <p class="text-sm text-gray-500 mb-7">Lütfen bilgilerinizi eksiksiz doldurun.</p>
+
+      <form onsubmit="return false;" id="main-form" class="space-y-5">
+
+        <div class="space-y-1">
+          <label id="label-name" class="field-label text-sm font-medium text-gray-700 block">
+            Ad Soyad <span id="req-name" class="text-red-500">*</span>
+          </label>
+          <input id="input-name" type="text" placeholder="Adınızı girin" autocomplete="off"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <p id="hint-name" class="text-xs text-red-500" style="display:none"></p>
+        </div>
+
+        <div class="space-y-1">
+          <label id="label-email" class="field-label text-sm font-medium text-gray-700 block">
+            E-posta <span id="req-email" class="text-red-500">*</span>
+          </label>
+          <input id="input-email" type="text" placeholder="ornek@mail.com" autocomplete="off"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <p id="hint-email" class="text-xs text-red-500" style="display:none"></p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between items-center">
+            <label class="text-sm font-medium text-gray-700">Şifre <span id="req-pass" class="text-red-500">*</span></label>
+            <span id="strength-label" class="text-xs"></span>
+          </div>
+          <div class="relative">
+            <input id="input-pass" type="password" placeholder="En az 8 karakter"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-violet-500 pr-16" />
+            <button type="button" id="show-pass-btn" onclick="togglePass()"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-violet-600">Göster</button>
+          </div>
+          <div class="bg-gray-100 rounded-full h-1">
+            <div id="strength-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-sm font-medium text-gray-700 block">Şifre Tekrar</label>
+          <input id="input-pass2" type="password" placeholder="Şifreyi tekrar girin"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <p id="hint-pass2" class="text-xs text-red-500" style="display:none"></p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between items-center">
+            <label class="text-sm font-medium text-gray-700">Telefon</label>
+            <span id="phone-counter" class="text-xs text-gray-400">11 / 11</span>
+          </div>
+          <input id="input-phone" type="text" placeholder="05XX XXX XX XX" autocomplete="off" maxlength="20"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </div>
+
+        <div class="flex items-start gap-3 pt-1">
+          <input type="checkbox" id="terms-check" onclick="handleTerms(this)"
+            class="mt-0.5 h-4 w-4 rounded border-gray-300" />
+          <label for="terms-check" class="text-sm text-gray-600">
+            <span id="terms-text">Kullanım koşullarını okudum, kabul ediyorum.</span>
+          </label>
+        </div>
+        <p id="hint-terms" class="text-xs text-red-500" style="display:none">Onaylamanız gerekiyor.</p>
+
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-gray-100 space-y-2">
+        <div class="flex justify-between text-xs text-gray-400">
+          <span>Tamamlama</span><span id="progress-pct">%0</span>
+        </div>
+        <div class="bg-gray-100 rounded-full h-1.5">
+          <div id="progress-bar" class="h-1.5 rounded-full bg-violet-500 transition-all duration-500" style="width:0%"></div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span id="save-dot" style="width:6px;height:6px;border-radius:50%;background:#d1d5db;display:inline-block;"></span>
+          <span id="save-txt" class="text-xs text-gray-400">Otomatik kayıt bekleniyor…</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Kaçan buton — sadece chaos ekranında -->
+<button id="submit-btn" onmouseenter="fleeBtn(this)" ontouchstart="fleeBtn(this)"
+  onclick="trySubmit()"
+  class="bg-violet-600 text-white font-semibold text-sm px-6 py-2.5 rounded-lg shadow-lg">
+  Kayıt Ol
+</button>
+
+<!-- Bildirim -->
+<div id="notif"
+  style="display:none;position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+         background:#1f2937;color:#fff;padding:9px 18px;border-radius:10px;
+         font-size:13px;font-weight:500;z-index:200;text-align:center;max-width:88vw;"></div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<script>
+
+// ════════════════════════════════════════════
+// SAYFA AÇILINCA DIREKT FORM
+// ════════════════════════════════════════════
+window.addEventListener('load', function () {
+  startChaosJS();
+  startKeyboardShapeShift();
+  startCursorBlob();
+  startCursorTip();
+  startGhostText();
+  startStickyNote();
+  startFormBlur();
+  startCockroach();
+  startScreenDegradation();
+});
+
+// ════════════════════════════════════════════
+// KLAVYE — FORM ŞEKLI DEĞIŞIYOR
+// ════════════════════════════════════════════
+var shiftPalette = [
+  '#ffffff','#fef9c3','#fce7f3','#ede9fe','#d1fae5',
+  '#e0f2fe','#fff7ed','#f0fdf4','#fdf4ff','#ecfeff'
+];
+var bdrColors = ['#6366f1','#f59e0b','#10b981','#ef4444','#8b5cf6','#ec4899','#14b8a6'];
+var shadows   = [
+  '0 8px 40px rgba(99,102,241,.4)',
+  '0 8px 40px rgba(245,158,11,.5)',
+  '0 12px 50px rgba(16,185,129,.4)',
+  '0 4px 20px rgba(239,68,68,.35)',
+  '0 20px 60px rgba(139,92,246,.45)',
+  '12px 12px 0 rgba(0,0,0,.18)',
+  '-10px 10px 0 rgba(99,102,241,.3)',
+  'inset 0 0 0 6px rgba(245,158,11,.3)',
+];
+var radii = [
+  '4px','14px','28px','48px',
+  '8px 40px','40px 8px',
+  '50% 0 50% 0','0 50% 0 50%',
+  '50%','20px 4px 20px 4px',
+  '60% 40% 60% 40% / 40% 60% 40% 60%',
+];
+var transforms = [
+  'rotate(0deg)',
+  'rotate(-2.5deg)',
+  'rotate(2.5deg)',
+  'skewX(-5deg)',
+  'skewX(5deg)',
+  'skewY(3deg) rotate(-1deg)',
+  'scaleX(0.85) rotate(1.5deg)',
+  'scaleX(1.08) rotate(-1deg)',
+  'scaleY(0.88) skewX(-4deg)',
+  'scale(0.93) rotate(2deg)',
+];
+var darkBgs = ['#1e1b4b','#0f172a','#14532d','#450a0a','#1c1917','#0c4a6e'];
+
+function startKeyboardShapeShift() {
+  document.addEventListener('keydown', function () {
+    var card = document.getElementById('chaos-card');
+    if (!card) return;
+    var r = function(a){ return a[Math.floor(Math.random()*a.length)]; };
+
+    card.style.borderRadius = r(radii);
+    card.style.boxShadow    = r(shadows);
+    card.style.border       = '3px solid ' + r(bdrColors);
+    card.style.transform    = r(transforms);
+
+    if (Math.random() < 0.15) {
+      // Koyu mod anı
+      card.style.background = r(darkBgs);
+      card.querySelectorAll('input,textarea,select').forEach(function(el){
+        el.style.background='rgba(255,255,255,.07)';
+        el.style.color='#f3f4f6';
+        el.style.borderColor='rgba(255,255,255,.18)';
+      });
+      card.querySelectorAll('label,p,span,h1,h2').forEach(function(el){
+        el.style.color='#d1d5db';
+      });
+    } else {
+      card.style.background = r(shiftPalette);
+      card.querySelectorAll('input,textarea,select').forEach(function(el){
+        el.style.background=''; el.style.color=''; el.style.borderColor='';
+      });
+      card.querySelectorAll('label,p,span,h1,h2').forEach(function(el){
+        el.style.color='';
+      });
+    }
+
+    if (Math.random() < 0.3) {
+      var p = Math.floor(Math.random()*20+10);
+      card.style.padding = p+'px '+(p+10)+'px';
+    }
+  });
+}
+
+// ════════════════════════════════════════════
+// EKRAN 2 — MANTIK CEHENNEMİ (artık kullanılmıyor ama kalsın)
+// ════════════════════════════════════════════
+function goUnease() {
+  document.getElementById('screen-dark').style.display  = 'block';
+  buildCaptcha();
+  startDarkTimers();
+}
+
+// ── Captcha — hepsi aynı siyah kare ─────────
+function buildCaptcha() {
+  var grid = document.getElementById('captcha-grid');
+  for (var i = 0; i < 9; i++) {
+    var d = document.createElement('div');
+    d.style.cssText = 'background:#111;border-radius:4px;aspect-ratio:1;cursor:pointer;border:2px solid transparent;';
+    d.dataset.sel = '0';
+    d.onclick = function(){
+      this.dataset.sel = this.dataset.sel === '1' ? '0' : '1';
+      this.style.borderColor = this.dataset.sel === '1' ? '#6366f1' : 'transparent';
+    };
+    grid.appendChild(d);
+  }
+}
+function dCheckCaptcha() {
+  var err = document.getElementById('derr-captcha');
+  var sel = document.querySelectorAll('#captcha-grid div[data-sel="1"]').length;
+  if (sel === 0) {
+    err.textContent = 'Lütfen trafik ışığı içeren kareleri seçin.';
+  } else {
+    err.textContent = 'Yanlış seçim. Trafik ışığı olan kare yok. Tümünü seçin.';
+  }
+  err.style.display = 'block';
+}
+
+// ── Alan validasyonları ─────────────────────
+function showErr(id, msg) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function hideErr(id) {
+  var el = document.getElementById(id);
+  if (el) el.style.display = 'none';
+}
+
+function dCheck(id) { hideErr('derr-' + id.replace('d-','')); }
+
+function dBlurName(inp) {
+  var v = inp.value.trim();
+  if (!v) return;
+  var words = v.split(' ');
+  // Kural: soyadı büyük, ad küçük
+  var hasUpper = words[0] === words[0].toUpperCase();
+  var hasLower = words.length > 1 && words.slice(1).join(' ') === words.slice(1).join(' ').toLowerCase();
+  if (!hasUpper || !hasLower) {
+    showErr('derr-name', 'Soyadınız tamamen büyük, adınız tamamen küçük harf olmalıdır. Örnek: YILMAZ mehmet');
+  } else {
+    hideErr('derr-name');
+  }
+}
+
+function dCheckEmail(inp) {
+  if (inp.value.includes('@')) {
+    showErr('derr-email', '@ işareti kullanmayın. Sistem otomatik olarak ekler (eklemez).');
+    inp.classList.add('err');
+  } else {
+    hideErr('derr-email');
+    inp.classList.remove('err');
+  }
+}
+
+function dCheckPass(inp) {
+  var v = inp.value;
+  var bar = document.getElementById('impossible-bar');
+  var err = document.getElementById('derr-pass');
+  // Görsel bar sadece dekor
+  bar.style.width = Math.min(v.length * 3, 100) + '%';
+  bar.style.background = v.length > 10 ? '#f59e0b' : '#ef4444';
+
+  if (v.length === 0) { err.style.display='none'; return; }
+  if (v.length < 47) {
+    showErr('derr-pass', 'Şifre en az 47 karakter olmalıdır. (Şu an: ' + v.length + ')');
+  } else if (v.length > 8) {
+    // 47'ye ulaşırsa bu hata çıkıyor çünkü > 8 de geçersiz
+    showErr('derr-pass', 'Şifre en fazla 8 karakter olabilir. (Şu an: ' + v.length + ')');
+  }
+}
+
+function dCheckDob(inp) {
+  var val = inp.value;
+  if (!val) return;
+  var selected = new Date(val);
+  var today    = new Date();
+  if (selected <= today) {
+    showErr('derr-dob', 'Geçmiş tarihler kabul edilmemektedir. Lütfen gelecekte bir tarih girin.');
+    inp.classList.add('err');
+  } else {
+    hideErr('derr-dob');
+    inp.classList.remove('err');
+  }
+}
+
+function dCheckPhone(inp) {
+  var v = inp.value.trim();
+  if (v.startsWith('0')) {
+    showErr('derr-phone', '0 ile başlayan numaralar kabul edilmemektedir. (Tüm Türkiye numaraları 0 ile başlar — biliyoruz.)');
+    inp.classList.add('err');
+  } else {
+    hideErr('derr-phone');
+    inp.classList.remove('err');
+  }
+}
+
+function dCheckSecAns(inp) {
+  if (inp.value.trim().length > 0) {
+    showErr('derr-secans', 'Yanlış cevap. Doğru cevap: Ahmet. (Her zaman Ahmet\'tir.)');
+  }
+}
+
+function dCheckBlank(inp) {
+  if (inp.value.length > 0) {
+    showErr('derr-blank', 'Bu alan boş bırakılmalıdır. Lütfen silip boş bırakın.');
+    inp.classList.add('err');
+  } else {
+    hideErr('derr-blank');
+    inp.classList.remove('err');
+  }
+}
+
+function dCheckRobot(cb) {
+  setTimeout(function(){
+    cb.checked = !cb.checked; // Değişimi geri al
+    notify('Bu kutucuğun durumu değiştirilemez. Her iki seçenek de yanlıştır.');
+  }, 300);
+}
+
+// ── Submit butonu hover ─────────────────────
+var submitHoverCount = 0;
+function dSubmitHover(btn) {
+  submitHoverCount++;
+  btn.textContent = 'Tüm Verilerimi Sil';
+  btn.style.background = '#dc2626';
+  if (submitHoverCount % 3 === 0) {
+    setTimeout(function(){ triggerJumpscare('btn'); }, 400);
+  }
+}
+function dSubmitLeave(btn){ btn.textContent = 'Kayıt Ol'; btn.style.background='#1d4ed8'; }
+
+// ── Submit ─────────────────────────────────
+var darkSubmitN = 0;
+function darkSubmit() {
+  darkSubmitN++;
+
+  // 1. tıklamada — ani kırmızı banner
+  if (darkSubmitN === 1) {
+    var b = document.getElementById('panic-banner');
+    b.style.display = 'block';
+    b.style.animation = 'bannerIn .3s ease';
+    setTimeout(function(){ b.style.display='none'; }, 3000);
+    notify('Formu doldurmadan gönderemezsiniz. (Dolu olsa da gönderemezsiniz.)');
+    return;
+  }
+
+  // 2. tıklamada — sayfa döner
+  if (darkSubmitN === 2) {
+    var c = document.getElementById('dark-content');
+    c.classList.add('flipping');
+    setTimeout(function(){ c.classList.remove('flipping'); }, 4000);
+    notify('Yönlendiriliyor...');
+    return;
+  }
+
+  // 3. tıklamada — BSOD
+  if (darkSubmitN === 3) {
+    document.getElementById('bsod').classList.add('show');
+    return;
+  }
+
+  // 4. tıklamada — "başarılı" ama punchline
+  var ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:400;padding:20px;';
+  ov.innerHTML =
+    '<div style="background:#fff;border-radius:16px;padding:32px;max-width:400px;width:100%;text-align:center;">'
+  + '<div style="font-size:52px;margin-bottom:12px;">🎉</div>'
+  + '<h2 style="font-size:20px;font-weight:700;color:#111827;margin-bottom:8px;">Kayıt Tamamlandı!</h2>'
+  + '<p style="font-size:14px;color:#6b7280;margin-bottom:6px;">Hesabınız başarıyla oluşturuldu.</p>'
+  + '<p style="font-size:13px;color:#6b7280;margin-bottom:20px;">Doğrulama bağlantısı e-posta adresinize gönderildi.</p>'
+  + '<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px;margin-bottom:20px;font-size:13px;color:#991b1b;line-height:1.6;">'
+  + '⚠️ Ancak sistemimiz şu an bakımda.<br>'
+  + 'Lütfen <strong>3 Ocak 2031</strong> tarihinden sonra tekrar deneyin.<br>'
+  + 'Başvurunuz bu tarihe kadar bekletilecektir.'
+  + '</div>'
+  + '<button onclick="this.closest(\'div\').parentElement.remove();" '
+  + 'style="background:#1d4ed8;color:#fff;padding:10px 24px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;">'
+  + 'Tamam'
+  + '</button>'
+  + '</div>';
+  document.body.appendChild(ov);
+}
+
+// ── Arka plan zamanlayıcılar ────────────────
+function startDarkTimers() {
+  var etaMin = 252;
+  setInterval(function(){
+    etaMin += Math.floor(Math.random() * 8 + 2);
+    var h = Math.floor(etaMin / 60), m = etaMin % 60;
+    document.getElementById('step-eta').textContent =
+      'Tahmini süre: ' + h + ' saat ' + m + ' dakika';
+  }, 12000);
+
+  setInterval(function(){
+    var ids = ['d-name','d-email','d-phone'];
+    var id  = ids[Math.floor(Math.random() * ids.length)];
+    var el  = document.getElementById(id);
+    if (el && el.value.length > 1) {
+      el.value = '';
+      notify('Oturum güvenliği: alan otomatik temizlendi.');
+    }
+  }, 18000);
+
+  startPhotos();
+  startToasts();
+}
+
+// ═══════════════════════════════════════════════
+// ARKA PLAN FOTOĞRAFLARI
+// ═══════════════════════════════════════════════
+var photoSeeds = ['nature','city','abstract','cat','dog','food','travel',
+                  'architecture','people','tech','ocean','mountain','forest','coffee'];
+var activePhotos = [];
+
+function startPhotos() {
+  spawnPhoto();
+  setInterval(spawnPhoto, 4500);
+}
+
+function spawnPhoto() {
+  if (activePhotos.length >= 6) {
+    var old = activePhotos.shift();
+    old.style.opacity = '0';
+    setTimeout(function(){ if (old.parentNode) old.parentNode.removeChild(old); }, 1300);
+  }
+  var seed  = photoSeeds[Math.floor(Math.random() * photoSeeds.length)] + Math.floor(Math.random()*99);
+  var w     = Math.floor(Math.random() * 140 + 80);
+  var h     = Math.floor(Math.random() * 100 + 70);
+  var x     = Math.random() * (window.innerWidth  - w - 20) + 10;
+  var y     = Math.random() * (window.innerHeight - h - 20) + 10;
+  var rot   = (Math.random() * 14 - 7).toFixed(1);
+  var dur   = (Math.random() * 4 + 3).toFixed(1);
+
+  var img = document.createElement('img');
+  img.className = 'bg-photo';
+  img.src = 'https://picsum.photos/seed/' + seed + '/' + w + '/' + h;
+  img.style.cssText =
+    'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;' +
+    '--r:'+rot+'deg;animation:photo-drift '+dur+'s ease-in-out infinite;';
+  img.onerror = function(){ this.src='https://picsum.photos/'+w+'/'+h+'?random='+Math.random(); };
+
+  document.getElementById('photo-layer').appendChild(img);
+  activePhotos.push(img);
+  setTimeout(function(){ img.style.opacity = '0.82'; }, 50);
+}
+
+// ═══════════════════════════════════════════════
+// BİLDİRİMLER — SAĞ ALT
+// ═══════════════════════════════════════════════
+var toastQueue = [
+  { app:'Mesaj',    title:'Ali Veli',           body:'Yarın sizi şikayet edeceğim.',          img:true  },
+  { app:'Sistem',   title:'847 virüs tespit edildi', body:'Hemen temizlemek için hiçbir şey yapmayın.', img:false },
+  { app:'E-posta',  title:'Bankadan ödeme bildirimi', body:'-3.847,00 TL hesabınızdan çekildi.',  img:false },
+  { app:'Haber',    title:'Son Dakika',          body:'Form doldururken yakalanan biri.',      img:true  },
+  { app:'Konum',    title:'Şu an neredesiniz?',  body:'Sisteme göre hâlâ formdaysınız. Tebrikler.', img:false },
+  { app:'Mesaj',    title:'Anneniz',             body:'Neden hâlâ kayıt olmadın?',             img:false },
+  { app:'Uyarı',    title:'Tarayıcı Uyarısı',   body:'Bu sayfayı 12 dakikadır kapatmadınız. Neden?', img:false },
+  { app:'Haber',    title:'Teknoloji',           body:'Uzmanlar: "Bu formu kimse bitiremez."', img:true  },
+  { app:'Güvenlik', title:'Şüpheli Giriş',       body:'Kendi hesabınıza giriş denendi. Siz miydiniz?', img:false },
+  { app:'Uygulama', title:'PatlakUI Pro',        body:'Premium üyeliğiniz sona erdi. (Hiç başlamadı.)', img:false },
+  { app:'Mesaj',    title:'Komşu Mehmet',        body:'Şifrenizi tahmin ettim. Güzel değil.',  img:false },
+  { app:'Sistem',   title:'RAM Uyarısı',         body:'Belleğiniz formun ağırlığı altında eziliyor.', img:true  },
+];
+var toastIdx = 0;
+var jumpscareToast = null;
+
+function startToasts() {
+  setTimeout(pushToast, 3000);
+  setInterval(pushToast, 7000);
+}
+
+function pushToast() {
+  var data = toastQueue[toastIdx % toastQueue.length];
+  toastIdx++;
+
+  var t = document.createElement('div');
+  t.className = 'n-toast';
+
+  var imgSeed = 'toast' + toastIdx;
+  var imgHtml = data.img
+    ? '<img class="n-toast-img" src="https://picsum.photos/seed/'+imgSeed+'/280/72" onerror="this.style.display=\'none\'" />'
+    : '';
+
+  // Her 4 bildirimde bir jumpscare tuzağı
+  var isJsTrap = (toastIdx % 4 === 0);
+  var bodyText = isJsTrap
+    ? data.body + ' <span style="color:#6366f1;font-weight:600;">Detay →</span>'
+    : data.body;
+
+  t.innerHTML =
+    '<div class="n-toast-app">'+data.app+'</div>' +
+    '<div class="n-toast-title">'+data.title+'</div>' +
+    '<div class="n-toast-body">'+bodyText+'</div>' +
+    imgHtml;
+
+  t.onclick = isJsTrap
+    ? function(){ triggerJumpscare('toast'); }
+    : function(){ dismissToast(this); };
+
+  document.getElementById('notif-dock').appendChild(t);
+
+  // 8 saniye sonra kendiliğinden kapanır
+  setTimeout(function(){ dismissToast(t); }, 8000);
+
+  // Max 4 bildirim göster
+  var dock = document.getElementById('notif-dock');
+  while (dock.children.length > 4) {
+    dismissToast(dock.children[0]);
+  }
+}
+
+function dismissToast(el) {
+  if (!el || !el.parentNode) return;
+  el.classList.add('hide');
+  setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 450);
+}
+
+// ═══════════════════════════════════════════════
+// JUMPSCARE
+// ═══════════════════════════════════════════════
+var jsImages = [
+  'https://picsum.photos/seed/jumpscare1/800/600',
+  'https://picsum.photos/seed/shock22/800/600',
+  'https://picsum.photos/seed/surprise99/800/600',
+];
+var jsTexts = ['BOO! 👻','MERHABA 😱','SÜRPRIZ! 🎃','SENİ BULDUM 👁','HAY AKSI! 😈'];
+
+function triggerJumpscare(src) {
+  var js  = document.getElementById('jumpscare');
+  var img = document.getElementById('js-img');
+  var txt = document.getElementById('js-text');
+
+  img.src = jsImages[Math.floor(Math.random() * jsImages.length)];
+  txt.textContent = jsTexts[Math.floor(Math.random() * jsTexts.length)];
+  js.classList.add('show');
+
+  playJumpscareSound();
+
+  // Form kartı sarsılsın
+  var wrap = document.getElementById('dark-card-wrap');
+  if (wrap) { wrap.classList.add('jolting'); setTimeout(function(){ wrap.classList.remove('jolting'); }, 600); }
+}
+
+function closeJumpscare() {
+  document.getElementById('jumpscare').classList.remove('show');
+}
+
+function playJumpscareSound() {
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // Beyaz gürültü patlaması
+    var bufLen = Math.floor(ctx.sampleRate * 0.5);
+    var buf    = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    var data   = buf.getChannelData(0);
+    for (var i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * 0.9;
+    var noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    var ng = ctx.createGain();
+    ng.gain.setValueAtTime(1.8, ctx.currentTime);
+    ng.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+    noise.connect(ng); ng.connect(ctx.destination);
+    noise.start();
+
+    // Keskin osilatör zıplaması
+    var osc = ctx.createOscillator();
+    var og  = ctx.createGain();
+    osc.frequency.setValueAtTime(220,  ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(2400, ctx.currentTime + 0.08);
+    osc.frequency.exponentialRampToValueAtTime(600,  ctx.currentTime + 0.4);
+    og.gain.setValueAtTime(2, ctx.currentTime);
+    og.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+    osc.connect(og); og.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.5);
+  } catch(e) {}
+}
+
+// CAPTCHA doğrula butonu da jumpscare yapar
+var origDCheckCaptcha = window.dCheckCaptcha;
+window.dCheckCaptcha = function() { triggerJumpscare('captcha'); };
+
+
+// ═══════════════════════════════════════════════
+// PREMİUM ALAN KORUMASI
+// ═══════════════════════════════════════════════
+var premiumFields    = {};   // id → true/false
+var premiumCharCount = {};   // id → toplam karakter
+var premiumPlans = [
+  { field:'Ad Soyad',    price:'₺39,99/ay',  feature:'Ad alanı yazma özelliği' },
+  { field:'E-posta',     price:'₺59,99/ay',  feature:'E-posta girişi Pro Paketi' },
+  { field:'Şifre',       price:'₺99,99/ay',  feature:'Şifre belirleme hakkı' },
+  { field:'Telefon',     price:'₺19,99/ay',  feature:'Telefon numarası alanı' },
+  { field:'Şifre Tekrar',price:'₺49,99/ay',  feature:'Şifre onay hakkı (ayrı ücret)' },
+];
+
+function lockFieldAsPremium(inputEl, labelText, price, feature) {
+  var id = inputEl.id;
+  if (premiumFields[id]) return; // zaten kilitli
+  premiumFields[id] = true;
+
+  // Input'u kilitle ve görünümünü değiştir
+  inputEl.readOnly = true;
+  inputEl.style.background   = '#fef9c3';
+  inputEl.style.borderColor  = '#f59e0b';
+  inputEl.style.cursor       = 'not-allowed';
+
+  // Label'ın yanına kilit ikonu ekle
+  var lbl = inputEl.closest('.space-y-1');
+  if (lbl) {
+    var badge = document.createElement('span');
+    badge.textContent = ' 🔒 Premium';
+    badge.style.cssText = 'font-size:11px;font-weight:700;color:#b45309;' +
+      'background:#fef3c7;padding:2px 6px;border-radius:4px;margin-left:6px;';
+    var label = lbl.querySelector('label');
+    if (label) label.appendChild(badge);
+  }
+
+  // Ödeme popup'u göster
+  showPremiumPopup(labelText, price, feature, inputEl);
+}
+
+function showPremiumPopup(labelText, price, feature, inputEl) {
+  // Varsa eski premium popup'ları kapat
+  document.querySelectorAll('.premium-popup').forEach(function(p){ p.remove(); });
+
+  var popup = document.createElement('div');
+  popup.className = 'pay-popup premium-popup';
+
+  // Konumu inputun yanına yerleştir
+  var rect  = inputEl.getBoundingClientRect();
+  var top   = Math.min(rect.bottom + 8, window.innerHeight - 220);
+  var left  = Math.max(10, Math.min(rect.left, window.innerWidth - 330));
+  popup.style.top  = top  + 'px';
+  popup.style.left = left + 'px';
+  popup.style.position = 'fixed';
+
+  popup.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">'
+  + '  <span style="font-size:14px;font-weight:700;color:#111827;">🔒 ' + labelText + ' — Premium</span>'
+  + '  <button id="pp-close" style="background:none;border:none;font-size:18px;color:#9ca3af;cursor:pointer;opacity:.2;pointer-events:none;">✕</button>'
+  + '</div>'
+  + '<p style="font-size:12px;color:#6b7280;margin-bottom:10px;line-height:1.5;">'
+  +   '"' + feature + '" özelliği ücretliye taşındı.'
+  + '</p>'
+  + '<div style="font-size:24px;font-weight:800;color:#111827;margin-bottom:12px;">' + price + '</div>'
+  + '<button id="pp-pay" style="width:100%;background:#f59e0b;color:#fff;border:none;'
+  +   'padding:10px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;">'
+  +   '💳 Satın Al &amp; Kilidi Aç'
+  + '</button>'
+  + '<p style="font-size:10px;color:#9ca3af;text-align:center;margin-top:8px;">'
+  +   '* Satın alma sonrası alan yeniden kilitlenebilir.'
+  + '</p>';
+
+  document.body.appendChild(popup);
+
+  // Kapat butonu 5s sonra aktif
+  setTimeout(function() {
+    var cb = popup.querySelector('#pp-close');
+    if (cb) { cb.style.opacity='1'; cb.style.pointerEvents='auto'; }
+  }, 5000);
+  popup.querySelector('#pp-close').onclick = function() {
+    popup.remove();
+  };
+
+  // Ödeme butonu → sahte işlem → kilidi aç ama 8s sonra yeniden kilitle
+  popup.querySelector('#pp-pay').onclick = function() {
+    var btn = this;
+    btn.textContent = 'İşleniyor…'; btn.disabled = true;
+    setTimeout(function() {
+      btn.textContent = '✓ Ödendi! Kilit açılıyor…';
+      btn.style.background = '#10b981';
+      setTimeout(function() {
+        // Kilidi geçici aç
+        premiumFields[inputEl.id] = false;
+        inputEl.readOnly = false;
+        inputEl.style.background  = '';
+        inputEl.style.borderColor = '';
+        inputEl.style.cursor      = '';
+        popup.remove();
+        notify('Alan açıldı. 8 saniye içinde yeniden kilitlenecek.');
+        // 8s sonra tekrar kilitle
+        setTimeout(function() {
+          premiumFields[inputEl.id] = false; // sıfırla ki yeniden tetiklensin
+          premiumCharCount[inputEl.id] = 0;
+          lockFieldAsPremium(inputEl, labelText, price, feature);
+        }, 8000);
+      }, 1200);
+    }, 1800);
+  };
+}
+
+function setupPremiumGuard() {
+  var guards = [
+    { id:'input-name',  label:'Ad Soyad',      plan: premiumPlans[0] },
+    { id:'input-email', label:'E-posta',        plan: premiumPlans[1] },
+    { id:'input-pass',  label:'Şifre',          plan: premiumPlans[2] },
+    { id:'input-phone', label:'Telefon',        plan: premiumPlans[3] },
+    { id:'input-pass2', label:'Şifre Tekrar',   plan: premiumPlans[4] },
+  ];
+
+  // Her alan için: belirli karakter sayısına ulaşınca kilitle
+  var thresholds = { 'input-name':5, 'input-email':6, 'input-pass':4,
+                     'input-phone':5, 'input-pass2':4 };
+
+  guards.forEach(function(g) {
+    var el = document.getElementById(g.id);
+    if (!el) return;
+    premiumCharCount[g.id] = 0;
+
+    el.addEventListener('input', function() {
+      if (premiumFields[g.id]) return;
+      premiumCharCount[g.id]++;
+      if (premiumCharCount[g.id] >= thresholds[g.id]) {
+        lockFieldAsPremium(el, g.label, g.plan.price, g.plan.feature);
+      }
+    });
+  });
+}
+
+// ════════════════════════════════════════════
+// EKRAN 3 — EPİLEPSİ FORMU (mevcut mantık)
+// ════════════════════════════════════════════
+function startChaosJS() {
+  startPaymentPopups();
+  setupPremiumGuard();
+
+  // Yapıştırma engeli
+  document.querySelectorAll('#main-form input').forEach(function(el) {
+    el.addEventListener('paste', function(e) {
+      e.preventDefault();
+      notify('Güvenlik nedeniyle yapıştırma devre dışı.');
+    });
+  });
+
+  // Harf kayma
+  var DRIFT_WAIT  = 1400, DRIFT_SPEED = 170;
+  var dW = {}, dR = {};
+  ['input-name','input-email','input-pass','input-pass2','input-phone'].forEach(function(id){
+    var el = document.getElementById(id);
+    el.addEventListener('input',  function(){ resetD(id); schedD(id); });
+    el.addEventListener('focus',  function(){ resetD(id); });
+    el.addEventListener('blur',   function(){ resetD(id); });
+    function schedD(i){
+      dW[i] = setTimeout(function(){
+        if (el === document.activeElement || !el.value.length) return;
+        el.classList.add('drifting');
+        dR[i] = setInterval(function(){
+          if (!el.value.length){ resetD(i); return; }
+          el.value = el.value.slice(0,-1);
+          updateProgress();
+        }, DRIFT_SPEED);
+      }, DRIFT_WAIT);
+    }
+    function resetD(i){
+      clearTimeout(dW[i]); clearInterval(dR[i]);
+      el.classList.remove('drifting');
+    }
+  });
+
+  // Cursor başa atlama
+  var nKC = 0, eKC = 0;
+  document.getElementById('input-name').addEventListener('keydown', function(){
+    nKC++;
+    if (nKC % (Math.floor(Math.random()*4)+5) === 0){
+      var e = this; setTimeout(function(){ e.setSelectionRange(0,0); }, 0);
+    }
+  });
+  document.getElementById('input-email').addEventListener('keydown', function(){
+    eKC++;
+    if (eKC % (Math.floor(Math.random()*4)+6) === 0){
+      var e = this; setTimeout(function(){ e.setSelectionRange(0,0); }, 0);
+    }
+  });
+
+  // Ad label kayboluyor + blur'da harf bozuluyor
+  var nameEl = document.getElementById('input-name');
+  nameEl.addEventListener('focus', function(){ document.getElementById('label-name').style.opacity='0'; });
+  nameEl.addEventListener('blur', function(){
+    document.getElementById('label-name').style.opacity='1';
+    if (this.value && Math.random() < 0.5) {
+      var arr = this.value.split('');
+      var i = Math.floor(Math.random()*arr.length);
+      arr[i] = arr[i] === arr[i].toUpperCase() ? arr[i].toLowerCase() : arr[i].toUpperCase();
+      this.value = arr.join('');
+    }
+  });
+
+  // E-posta harf kayıyor
+  var eT = null;
+  document.getElementById('input-email').addEventListener('input', function(){
+    clearTimeout(eT);
+    var el = this, snap = el.value;
+    if (snap.length >= 5 && Math.random() < 0.28) {
+      eT = setTimeout(function(){
+        if (el.value !== snap) return;
+        var arr = snap.split('');
+        var i = Math.floor(Math.random()*arr.length);
+        if (/[a-zA-Z0-9]/.test(arr[i])) {
+          arr[i] = String.fromCharCode(arr[i].charCodeAt(0)+1);
+          el.value = arr.join('');
+          showErr('hint-email','input-email','Geçersiz format. Kontrol edin.');
+        }
+      }, 1000);
+    }
+    updateProgress();
+  });
+
+  // Şifre — daima zayıf
+  document.getElementById('input-pass').addEventListener('input', function(){
+    var len = this.value.length;
+    var bar = document.getElementById('strength-bar');
+    var lbl = document.getElementById('strength-label');
+    if (!len){ bar.style.width='0%'; lbl.textContent=''; return; }
+    bar.style.width=Math.min(75,len*5)+'%'; bar.style.background='#ef4444';
+    lbl.textContent='Çok zayıf'; lbl.style.color='#ef4444';
+    if (len >= 20){
+      bar.style.width='100%'; bar.style.background='#22c55e';
+      lbl.textContent='Güçlü!'; lbl.style.color='#22c55e';
+      setTimeout(function(){
+        bar.style.width='40%'; bar.style.background='#ef4444';
+        lbl.textContent='Çok zayıf'; lbl.style.color='#ef4444';
+        notify('Şifre güvenlik analizi güncellendi.');
+      }, 1100);
+    }
+    updateProgress();
+  });
+
+  // Göster — 400ms
+  window.togglePass = function(){
+    var inp = document.getElementById('input-pass');
+    var btn = document.getElementById('show-pass-btn');
+    inp.type = 'text'; btn.textContent = 'Gizle';
+    setTimeout(function(){ inp.type='password'; btn.textContent='Göster'; }, 400);
+  };
+
+  // Şifre tekrar — eşleşse de hata
+  var p2T = null;
+  document.getElementById('input-pass2').addEventListener('input', function(){
+    clearTimeout(p2T);
+    var p2 = this;
+    p2T = setTimeout(function(){
+      if (!p2.value.length) return;
+      showErr('hint-pass2','input-pass2','Şifreler eşleşmiyor.');
+      updateProgress();
+    }, 400);
+  });
+
+  // Telefon ters sayaç
+  document.getElementById('input-phone').addEventListener('input', function(){
+    var d = this.value.replace(/\D/g,'').length;
+    var r = Math.max(0, 11-d);
+    var c = document.getElementById('phone-counter');
+    c.textContent = r+' / 11';
+    c.style.color = r===0 ? '#ef4444' : '#9ca3af';
+    updateProgress();
+  });
+
+  // Sözleşme
+  window.handleTerms = function(cb){
+    if (cb.checked) {
+      setTimeout(function(){
+        cb.checked = false;
+        document.getElementById('terms-text').textContent = 'Koşulları gerçekten okudum mu? Tekrar onaylayın.';
+        notify('Onay süresi doldu. Yeniden işaretleyin.');
+      }, 2500);
+    }
+    updateProgress();
+  };
+
+  // Zorunlu yıldız rotasyonu
+  var rIds = ['req-name','req-email','req-pass'];
+  setInterval(function(){
+    rIds.forEach(function(id){ document.getElementById(id).textContent=''; });
+    rIds.sort(function(){ return .5-Math.random(); }).slice(0,2)
+      .forEach(function(id){ document.getElementById(id).textContent='*'; });
+  }, 6000);
+
+  // Rastgele alan temizleme
+  setInterval(function(){
+    var ids = ['input-name','input-email','input-phone'];
+    var id  = ids[Math.floor(Math.random()*ids.length)];
+    var el  = document.getElementById(id);
+    if (el && el.value.length > 0){
+      el.value='';
+      notify('Oturum güvenliği: alan temizlendi.');
+      updateProgress();
+    }
+  }, 18000);
+
+  // Otomatik kayıt
+  var sSteps=[3,8,14,22,37], sIdx=0;
+  function tickSave(){
+    var m=sSteps[sIdx%sSteps.length], lbl=m<=3?'az önce':m+' dk önce';
+    var fail=Math.random()<.4;
+    document.getElementById('save-dot').style.background=fail?'#fca5a5':'#86efac';
+    document.getElementById('save-txt').textContent=fail?'Kayıt başarısız — '+lbl:'Otomatik kaydedildi: '+lbl;
+    if(!fail) sIdx++;
+  }
+  setInterval(tickSave, 9000);
+  setTimeout(tickSave, 3500);
+}
+
+// İlerleme
+function updateProgress() {
+  var real=0;
+  ['input-name','input-email','input-pass','input-pass2','input-phone'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el && el.value) real+=20;
+  });
+  var shown=Math.max(0, real-Math.floor(Math.random()*18+6));
+  document.getElementById('progress-bar').style.width=shown+'%';
+  document.getElementById('progress-pct').textContent='%'+shown;
+}
+
+// Hata göster
+function showErr(hId, iId, msg){
+  var h=document.getElementById(hId);
+  h.textContent=msg; h.style.display='block';
+  if(iId){
+    var el=document.getElementById(iId);
+    el.style.borderColor='#f87171';
+    el.classList.add('jiggle');
+    setTimeout(function(){ el.classList.remove('jiggle'); },320);
+  }
+}
+
+// Bildirim
+function notify(msg){
+  var n=document.getElementById('notif');
+  n.textContent=msg; n.style.display='block';
+  clearTimeout(n._t);
+  n._t=setTimeout(function(){ n.style.display='none'; },3000);
+}
+
+// Kaçan buton
+var fC=0, sN=0;
+function fleeBtn(btn){
+  fC++;
+  btn.style.left  =(Math.random()*(window.innerWidth -90))+'px';
+  btn.style.top   =(Math.random()*(window.innerHeight-60))+'px';
+  btn.style.bottom='auto'; btn.style.right='auto';
+}
+function trySubmit(){
+  sN++;
+  if(!document.getElementById('terms-check').checked){
+    document.getElementById('hint-terms').style.display='block';
+    notify('Kullanım koşullarını onaylamanız gerekiyor.');
+    return;
+  }
+  if(sN<3){ notify('Lütfen formu eksiksiz doldurun.'); return; }
+  // Başarı
+  var ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:300;';
+  ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:32px;max-width:340px;width:90%;text-align:center;">'
+    +'<div style="font-size:48px;margin-bottom:12px">🎉</div>'
+    +'<h2 style="font-size:20px;font-weight:700;color:#111827;margin-bottom:8px">Kayıt Başarılı!</h2>'
+    +'<p style="font-size:14px;color:#6b7280;margin-bottom:20px">Hesabınız oluşturuldu.</p>'
+    +'<button onclick="this.closest(\'div\').parentElement.remove();" style="background:#7c3aed;color:#fff;padding:10px 24px;border-radius:8px;font-size:14px;font-weight:600;">Tamam</button>'
+    +'<p style="font-size:11px;color:#9ca3af;margin-top:12px">* E-posta bulunamadı. Hesap silinecek.</p>'
+    +'</div>';
+  document.body.appendChild(ov);
+}
+
+// ═══════════════════════════════════════════════
+// ÖDEME POPUP'LARI
+// ═══════════════════════════════════════════════
+var payPlans = [
+  {
+    title: '💳 Devam Etmek İçin Ödeme Yapın',
+    body:  'Form doldurma özelliği <strong>Temel Plan</strong> gerektirir.',
+    price: '₺29,99/ay',
+    btn:   'Şimdi Satın Al',
+    note:  'İptal edemezsiniz.',
+  },
+  {
+    title: '⭐ Bu Alan Premium',
+    body:  'Şifre alanını kullanmak için <strong>Pro Üyelik</strong> gereklidir.',
+    price: '₺149,99/ay',
+    btn:   'Yükselt',
+    note:  '* Yükseltme geri alınamaz.',
+  },
+  {
+    title: '🔒 Oturum Süresi Uzatma',
+    body:  'Oturumunuzun süresi dolmak üzere. Dolmadan önce ödeme yapın.',
+    price: '₺9,99 / 5 dakika',
+    btn:   'Süreyi Uzat',
+    note:  'Ödeme yapmazsanız form sıfırlanır.',
+  },
+  {
+    title: '📸 Fotoğraf Görüntüleme Ücreti',
+    body:  'Arka plandaki fotoğraflar telif hakkına tabidir.',
+    price: '₺0,50 / fotoğraf',
+    btn:   'Lisans Satın Al',
+    note:  'Şu ana kadar 12 fotoğraf görüntülediniz = ₺6,00',
+  },
+  {
+    title: '🖱️ Fare Kullanım Ücreti',
+    body:  'Bu sayfada <strong>fare kullanımı</strong> ücretlendirmeye tabidir.',
+    price: '₺0,01 / tıklama',
+    btn:   'Anladım, Öde',
+    note:  'Bugünkü toplam: ₺' + (Math.random()*40+5).toFixed(2),
+  },
+  {
+    title: '🔔 Bildirim Paketi',
+    body:  'Aldığınız bildirimler <strong>Premium Bildirim Paketi</strong> kapsamındadır.',
+    price: '₺19,99/ay',
+    btn:   'Abone Ol',
+    note:  'Abone olmazsanız bildirimler devam eder.',
+  },
+];
+
+var payIdx = 0;
+var openPopups = [];
+
+function startPaymentPopups() {
+  setTimeout(showPayPopup, 6000);
+  setInterval(showPayPopup, 18000);
+}
+
+function showPayPopup() {
+  if (openPopups.length >= 3) return; // Max 3 aynı anda
+
+  var plan = payPlans[payIdx % payPlans.length];
+  payIdx++;
+
+  var popup = document.createElement('div');
+  popup.className = 'pay-popup';
+
+  // Rastgele konum — ekranın bir yerine
+  var positions = [
+    { top: '12%',  left: '5%'  },
+    { top: '10%',  right: '5%' },
+    { top: '40%',  left: '3%'  },
+    { top: '55%',  right: '4%' },
+    { bottom: '14%', left: '6%' },
+    { top: '25%',  left: '30%' },
+  ];
+  var pos = positions[Math.floor(Math.random() * positions.length)];
+  Object.keys(pos).forEach(function(k){ popup.style[k] = pos[k]; });
+
+  popup.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">'
+  +   '<span style="font-size:15px;font-weight:700;color:#111827;line-height:1.3;max-width:220px;">'
+  +     plan.title
+  +   '</span>'
+  +   '<button onclick="closePayPopup(this)" '
+  +     'style="background:none;border:none;font-size:18px;color:#9ca3af;cursor:pointer;padding:0 0 0 8px;flex-shrink:0;line-height:1;">✕</button>'
+  + '</div>'
+  + '<p style="font-size:13px;color:#6b7280;margin-bottom:12px;line-height:1.5;">' + plan.body + '</p>'
+  + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">'
+  +   '<span style="font-size:22px;font-weight:800;color:#111827;">' + plan.price + '</span>'
+  + '</div>'
+  + '<button onclick="payBtnClick(this)" '
+  +   'style="width:100%;background:#f59e0b;color:#fff;border:none;padding:10px;border-radius:8px;'
+  +   'font-weight:700;font-size:14px;cursor:pointer;margin-bottom:8px;">'
+  +   plan.btn
+  + '</button>'
+  + '<p style="font-size:10px;color:#9ca3af;text-align:center;">' + plan.note + '</p>';
+
+  document.body.appendChild(popup);
+  openPopups.push(popup);
+
+  // 20 saniye sonra kendisi de kapanmaz — sadece elle kapatılır
+  // (Ama "Kapat" düğmesi 5 saniye sonra görünür hale gelir)
+  var closeBtn = popup.querySelector('button:first-of-type');
+  closeBtn.style.opacity = '0.1';
+  closeBtn.style.pointerEvents = 'none';
+  setTimeout(function(){
+    closeBtn.style.opacity = '1';
+    closeBtn.style.pointerEvents = 'auto';
+  }, 5000);
+}
+
+function closePayPopup(btn) {
+  var popup = btn.closest('.pay-popup');
+  popup.style.transition = 'transform .3s,opacity .3s';
+  popup.style.transform  = 'scale(.8) translateY(-10px)';
+  popup.style.opacity    = '0';
+  setTimeout(function(){
+    if (popup.parentNode) popup.parentNode.removeChild(popup);
+    openPopups = openPopups.filter(function(p){ return p !== popup; });
+    // Kapatınca yeni bir tane çıkar
+    setTimeout(showPayPopup, 2500);
+  }, 320);
+}
+
+function payBtnClick(btn) {
+  var popup = btn.closest('.pay-popup');
+  btn.textContent = 'İşleniyor…';
+  btn.disabled    = true;
+  setTimeout(function(){
+    btn.textContent = '✓ Ödendi';
+    btn.style.background = '#10b981';
+    // 1.5 saniye sonra bir üst plan açılır
+    setTimeout(function(){
+      closePayPopup(popup.querySelector('button:first-of-type'));
+      setTimeout(showPayPopup, 500);
+    }, 1500);
+  }, 1800);
+}
+
+// ═══════════════════════════════════════════════
+// HAMAM BÖCEĞİ SİSTEMİ — gerçek görsel, yavaş
+// ═══════════════════════════════════════════════
+var _cursorX = window.innerWidth / 2;
+var _cursorY = window.innerHeight / 2;
+document.addEventListener('mousemove', function(e) {
+  _cursorX = e.clientX; _cursorY = e.clientY;
+});
+
+var _bugCleanUrl = null;   // green screen kaldırılmış dataURL
+var _activeBug   = null;   // tek böcek referansı
+
+function startCockroach() {
+  var img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = function() {
+    // Canvas ile green screen kaldır
+    var c = document.createElement('canvas');
+    c.width  = img.naturalWidth;
+    c.height = img.naturalHeight;
+    var cx = c.getContext('2d');
+    cx.drawImage(img, 0, 0);
+    try {
+      var id   = cx.getImageData(0, 0, c.width, c.height);
+      var data = id.data;
+      for (var i = 0; i < data.length; i += 4) {
+        var r = data[i], g = data[i+1], b = data[i+2];
+        // Yeşil baskın olan pikselleri şeffaflaştır
+        if (g > 80 && g > r * 1.35 && g > b * 1.35) {
+          data[i+3] = 0;
+        }
+      }
+      cx.putImageData(id, 0, 0);
+      _bugCleanUrl = c.toDataURL('image/png');
+    } catch(e) {
+      // CORS hatası varsa orijinal kullan
+      _bugCleanUrl = img.src;
+    }
+    // Jumpscare görselini de güncelle
+    var jsBody = document.getElementById('bug-js-body');
+    jsBody.innerHTML = '';
+    var jsImg = document.createElement('img');
+    jsImg.src = _bugCleanUrl;
+    jsImg.style.cssText = 'max-width:min(70vw,70vh);max-height:min(70vw,70vh);animation:bugJsAnim .28s cubic-bezier(.34,1.56,.64,1) both;';
+    jsBody.appendChild(jsImg);
+
+    spawnSingleBug();
+  };
+  img.onerror = function() {
+    // Görsel yoksa emoji yedek
+    _bugCleanUrl = null;
+    spawnSingleBug();
+  };
+  img.src = 'böcek.png';
+}
+
+function spawnSingleBug() {
+  // Varsa öncekini kaldır
+  if (_activeBug && _activeBug.el && _activeBug.el.parentNode) {
+    _activeBug.el.parentNode.removeChild(_activeBug.el);
+  }
+
+  // Element oluştur
+  var el = document.createElement('div');
+  el.style.cssText = 'position:fixed;pointer-events:none;z-index:8985;' +
+    'transform-origin:center;will-change:transform,left,top;';
+
+  if (_bugCleanUrl) {
+    var im = document.createElement('img');
+    im.src = _bugCleanUrl;
+    im.style.cssText = 'width:90px;height:auto;display:block;';
+    el.appendChild(im);
+  } else {
+    el.style.fontSize = '36px';
+    el.textContent    = '🪳';
+  }
+  document.body.appendChild(el);
+
+  // Ekran kenarından rastgele giriş
+  var side = Math.floor(Math.random() * 4);
+  var bx, by;
+  if      (side === 0) { bx = Math.random() * window.innerWidth;  by = -100; }
+  else if (side === 1) { bx = window.innerWidth  + 100;            by = Math.random() * window.innerHeight; }
+  else if (side === 2) { bx = Math.random() * window.innerWidth;  by = window.innerHeight + 100; }
+  else                 { bx = -100;                                 by = Math.random() * window.innerHeight; }
+
+  var s = {
+    el: el,
+    x: bx, y: by,
+    vx: 0, vy: 0,
+    tx: Math.random() * window.innerWidth,
+    ty: Math.random() * window.innerHeight,
+    angle: 0,
+    phase: 0,
+    baseSpeed: 0.85,     // yavaş yürüyüş
+    rushing: false,
+    jsTriggered: false,
+    dead: false,
+    idleFrames: 0
+  };
+  _activeBug = s;
+  animateBug(s);
+}
+
+function pickBugTarget(s) {
+  // %40 ihtimalle imleç civarına git, yoksa rastgele
+  if (Math.random() < 0.4) {
+    s.tx = _cursorX + (Math.random() * 120 - 60);
+    s.ty = _cursorY + (Math.random() * 120 - 60);
+  } else {
+    s.tx = Math.random() * (window.innerWidth  - 80) + 40;
+    s.ty = Math.random() * (window.innerHeight - 80) + 40;
+  }
+}
+
+function animateBug(s) {
+  if (s.dead) return;
+
+  var dx   = s.tx - s.x;
+  var dy   = s.ty - s.y;
+  var dist = Math.sqrt(dx * dx + dy * dy);
+  if (dist < 14) { pickBugTarget(s); }
+
+  var spd = s.rushing ? 1.8 : s.baseSpeed;   // acele etse bile yavaş
+
+  // Atalet — yumuşak dönüş, küçük titreme
+  s.vx += (dx / Math.max(dist, 1) * spd - s.vx) * 0.10;
+  s.vy += (dy / Math.max(dist, 1) * spd - s.vy) * 0.10;
+  s.vx += (Math.random() - 0.5) * 0.18;
+  s.vy += (Math.random() - 0.5) * 0.18;
+
+  s.x += s.vx;
+  s.y += s.vy;
+
+  // Ekran sınırlarında tut (kenardan kaybolursa karşıdan çıkar)
+  if (s.x < -110) s.x = window.innerWidth  + 90;
+  if (s.x > window.innerWidth  + 110) s.x = -90;
+  if (s.y < -110) s.y = window.innerHeight + 90;
+  if (s.y > window.innerHeight + 110) s.y = -90;
+
+  // Yön açısı (görsel varsayılan "aşağı bakıyor" → +90° offset)
+  var spd2 = Math.sqrt(s.vx * s.vx + s.vy * s.vy);
+  if (spd2 > 0.1) {
+    s.angle = Math.atan2(s.vy, s.vx) * 180 / Math.PI + 90;
+  }
+
+  // Bacak hareketi simülasyonu — çok hafif yalpalama
+  s.phase++;
+  var wobble = Math.sin(s.phase * 0.25) * 3;
+
+  // Yürüme sallanması (scale)
+  var sc = 1 + Math.sin(s.phase * 0.5) * 0.015;
+
+  s.el.style.left      = (s.x - 45) + 'px';  // -yarı genişlik
+  s.el.style.top       = (s.y - 45) + 'px';
+  s.el.style.transform =
+    'rotate(' + (s.angle + wobble) + 'deg) scale(' + sc + ')';
+
+  // İmlece uzaklık
+  var curDist = Math.sqrt(
+    Math.pow(s.x - _cursorX, 2) + Math.pow(s.y - _cursorY, 2)
+  );
+
+  // 180px içine girince imleçi hedefle (ama hız artmaz)
+  if (!s.rushing && curDist < 180) {
+    s.rushing = true;
+    s.tx = _cursorX;
+    s.ty = _cursorY;
+    playBugApproachSound();
+  }
+  if (s.rushing) {
+    s.tx = _cursorX;
+    s.ty = _cursorY;
+  }
+
+  // 35px içine girince jumpscare
+  if (s.rushing && curDist < 35 && !s.jsTriggered) {
+    s.jsTriggered = true;
+    s.el.style.display = 'none';
+    s.dead = true;
+    triggerBugJumpscare();
+    return;
+  }
+
+  requestAnimationFrame(function() { animateBug(s); });
+}
+
+function triggerBugJumpscare() {
+  document.body.style.animation = 'screenShake .35s ease';
+  setTimeout(function() { document.body.style.animation = ''; }, 360);
+
+  var js   = document.getElementById('bug-jumpscare');
+  var body = document.getElementById('bug-js-body');
+  // Animasyonu yeniden tetikle
+  var imgEl = body.querySelector('img');
+  if (imgEl) { imgEl.style.animation='none'; imgEl.offsetHeight; imgEl.style.animation=''; }
+
+  js.classList.add('show');
+  playBugJumpscareSound();
+
+  setTimeout(function() {
+    js.style.transition = 'opacity .4s';
+    js.style.opacity    = '0';
+    setTimeout(function() {
+      js.classList.remove('show');
+      js.style.opacity    = '';
+      js.style.transition = '';
+      // Tam bir tane böcek yeniden çıkar
+      setTimeout(spawnSingleBug, 600);
+    }, 420);
+  }, 2800);
+}
+
+function closeBugJumpscare() {
+  var js = document.getElementById('bug-jumpscare');
+  js.style.transition = 'opacity .3s';
+  js.style.opacity    = '0';
+  setTimeout(function() {
+    js.classList.remove('show');
+    js.style.opacity    = '';
+    js.style.transition = '';
+    setTimeout(spawnSingleBug, 800);
+  }, 320);
+}
+
+function playBugApproachSound() {
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    for (var i = 0; i < 5; i++) {
+      (function(d) {
+        var b  = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.018), ctx.sampleRate);
+        var da = b.getChannelData(0);
+        for (var j = 0; j < da.length; j++) da[j] = (Math.random() * 2 - 1) * 0.28;
+        var src = ctx.createBufferSource();
+        src.buffer = b;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.4, ctx.currentTime + d);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + d + 0.018);
+        src.connect(g); g.connect(ctx.destination);
+        src.start(ctx.currentTime + d);
+      })(i * 0.06);
+    }
+  } catch(e) {}
+}
+
+function playBugJumpscareSound() {
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    for (var i = 0; i < 10; i++) {
+      (function(d) {
+        var b  = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.022), ctx.sampleRate);
+        var da = b.getChannelData(0);
+        for (var j = 0; j < da.length; j++) da[j] = (Math.random() * 2 - 1) * 0.85;
+        var src = ctx.createBufferSource();
+        src.buffer = b;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(1.3, ctx.currentTime + d);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + d + 0.022);
+        src.connect(g); g.connect(ctx.destination);
+        src.start(ctx.currentTime + d);
+      })(i * 0.028);
+    }
+    var osc = ctx.createOscillator();
+    var og  = ctx.createGain();
+    osc.frequency.setValueAtTime(200, ctx.currentTime + 0.28);
+    osc.frequency.exponentialRampToValueAtTime(3800, ctx.currentTime + 0.42);
+    osc.frequency.exponentialRampToValueAtTime(180,  ctx.currentTime + 0.65);
+    og.gain.setValueAtTime(2.2, ctx.currentTime + 0.28);
+    og.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+    osc.connect(og); og.connect(ctx.destination);
+    osc.start(ctx.currentTime + 0.28);
+    osc.stop(ctx.currentTime + 0.7);
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════
+// EKRAN BOZULMA — yazdıkça blur + pikselleşme
+// ═══════════════════════════════════════════════
+function startScreenDegradation() {
+  var blurLevel    = 0;      // 0 – 14 px
+  var maxBlur      = 14;
+  var perKey       = 0.28;   // her tuşta artış
+  var recoverTimer = null;
+  var recoverRAF   = null;
+  var pixelRAF     = null;
+
+  var overlay = document.getElementById('blur-overlay');
+  var pCanvas = document.getElementById('pixel-canvas');
+  var pCtx    = pCanvas.getContext('2d');
+
+  // Pikselleşme canvas döngüsü
+  function drawPixelated(level) {
+    if (level < 5) {
+      pCanvas.style.opacity = '0';
+      cancelAnimationFrame(pixelRAF);
+      pixelRAF = null;
+      return;
+    }
+    // Opacity artar: 5px'ten sonra 0 → max 0.65
+    pCanvas.style.opacity = Math.min((level - 5) / 9 * 0.65, 0.65).toFixed(3);
+
+    pCanvas.width  = window.innerWidth;
+    pCanvas.height = window.innerHeight;
+
+    // Piksel boyutu blur ile büyür
+    var pxSize = Math.max(2, Math.floor((level - 4) * 1.4));
+
+    // Küçük boş canvas'a çiz → büyüt → piksel efekti
+    var small = document.createElement('canvas');
+    var sw = Math.max(1, Math.floor(pCanvas.width  / pxSize));
+    var sh = Math.max(1, Math.floor(pCanvas.height / pxSize));
+    small.width  = sw;
+    small.height = sh;
+    var sc = small.getContext('2d');
+
+    // Sahte "static" — rastgele gri tonlar
+    var id = sc.createImageData(sw, sh);
+    for (var i = 0; i < id.data.length; i += 4) {
+      var v = Math.floor(Math.random() * 80 + 80);
+      id.data[i]   = v;
+      id.data[i+1] = v;
+      id.data[i+2] = v + Math.floor(Math.random() * 40 - 20);
+      id.data[i+3] = 60;
+    }
+    sc.putImageData(id, 0, 0);
+
+    // Büyütülmüş + pixelated render
+    pCtx.imageSmoothingEnabled = false;
+    pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+    pCtx.drawImage(small, 0, 0, pCanvas.width, pCanvas.height);
+
+    pixelRAF = requestAnimationFrame(function() { drawPixelated(blurLevel); });
+  }
+
+  // Blur + brightness uygula
+  function applyLevel(level) {
+    if (level < 0.05) {
+      overlay.style.backdropFilter       = 'blur(0px) brightness(1)';
+      overlay.style.webkitBackdropFilter = 'blur(0px) brightness(1)';
+      drawPixelated(0);
+      return;
+    }
+    var br  = Math.max(0.55, 1 - level * 0.033).toFixed(3); // kararır
+    var sat = level > 7 ? (1 + (level - 7) * 0.06).toFixed(2) : '1';       // renk kayması
+    var fStr = 'blur(' + level.toFixed(1) + 'px) brightness(' + br + ') saturate(' + sat + ')';
+    overlay.style.backdropFilter       = fStr;
+    overlay.style.webkitBackdropFilter = fStr;
+    drawPixelated(level);
+  }
+
+  // Tuş basışı → boz
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Tab' || e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt') return;
+    blurLevel = Math.min(blurLevel + perKey, maxBlur);
+    applyLevel(blurLevel);
+
+    // Kurtarma zamanlayıcısını sıfırla
+    clearTimeout(recoverTimer);
+    cancelAnimationFrame(recoverRAF);
+
+    recoverTimer = setTimeout(function() {
+      var startVal  = blurLevel;
+      var startTime = performance.now();
+      var duration  = 3500; // ms
+
+      function recover(now) {
+        var t = Math.min((now - startTime) / duration, 1);
+        // ease-out
+        blurLevel = startVal * (1 - t * t);
+        applyLevel(blurLevel);
+        if (blurLevel > 0.05) {
+          recoverRAF = requestAnimationFrame(recover);
+        } else {
+          blurLevel = 0;
+          applyLevel(0);
+        }
+      }
+      recoverRAF = requestAnimationFrame(recover);
+    }, 2200);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// İMLEÇ LEKE — yazarken görmeyi engeller
+// ═══════════════════════════════════════════════
+function startCursorBlob() {
+  var blob = document.getElementById('cursor-blob');
+  var mx = window.innerWidth/2, my = window.innerHeight/2;
+  var bx = mx, by = my;
+
+  document.addEventListener('mousemove', function(e) {
+    mx = e.clientX; my = e.clientY;
+  });
+
+  // Leke fareyi biraz gecikmeli takip eder
+  (function loop() {
+    bx += (mx - bx) * 0.18;
+    by += (my - by) * 0.18;
+    blob.style.left = bx + 'px';
+    blob.style.top  = by + 'px';
+    requestAnimationFrame(loop);
+  })();
+
+  // Aktif input üstündeyken büyür
+  document.addEventListener('focusin', function(e) {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+      blob.style.width   = '220px';
+      blob.style.height  = '160px';
+      blob.style.background = 'radial-gradient(ellipse, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0) 70%)';
+    }
+  });
+  document.addEventListener('focusout', function() {
+    blob.style.width   = '130px';
+    blob.style.height  = '90px';
+    blob.style.background = 'radial-gradient(ellipse, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 75%)';
+  });
+}
+
+// ═══════════════════════════════════════════════
+// YANLIŞ İPUCU — imleç alana gelince çıkar
+// ═══════════════════════════════════════════════
+var fieldTips = {
+  'input-name':  'İpucu: Bu alana TC kimlik numaranızı girin.',
+  'input-email': 'İpucu: @ işareti KULLANMAYIN. Sistem ekler (eklemez).',
+  'input-pass':  'İpucu: Şifreniz en az 47, en fazla 8 karakter olmalıdır.',
+  'input-pass2': 'İpucu: Birinci şifreden farklı bir şey yazın.',
+  'input-phone': 'İpucu: Numara formatı: +90 (0) 5XX — 0 ile başlamayın.',
+};
+var generalTips = [
+  'Bu alanı doldurmak zorunlu değildir (zorunludur).',
+  'Sistem şu an bakımda olabilir.',
+  'Verileriniz güvende. Sanırız.',
+  'Formu kaydetmeyi unutmayın (kaydetme yok).',
+  'Tarayıcınızı güncelleyin (güncellemişsiniz, sorun bu değil).',
+];
+
+function startCursorTip() {
+  var tip = document.getElementById('cursor-tip');
+  var mx = 0, my = 0;
+  document.addEventListener('mousemove', function(e) {
+    mx = e.clientX; my = e.clientY;
+    tip.style.left = (mx + 16) + 'px';
+    tip.style.top  = (my + 20) + 'px';
+  });
+
+  document.addEventListener('focusin', function(e) {
+    var id  = e.target.id;
+    var msg = fieldTips[id] || generalTips[Math.floor(Math.random()*generalTips.length)];
+    tip.textContent = msg;
+    tip.classList.add('show');
+  });
+  document.addEventListener('focusout', function() {
+    tip.classList.remove('show');
+  });
+}
+
+// ═══════════════════════════════════════════════
+// KARAKTER ENJEKSİYONU — yazarken gizlice girer
+// ═══════════════════════════════════════════════
+var injectChars = ['​','‌','‍',' ',' ','​']; // görünmez + yarı görünmez unicode
+var visibleInject = ['_','·','|','ˈ','ʼ','ˌ'];
+var keyCounters = {};
+
+(function setupInjection() {
+  var ids = ['input-name','input-email','input-pass','input-pass2','input-phone'];
+  ids.forEach(function(id) {
+    keyCounters[id] = 0;
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('keydown', function(e) {
+      if (e.key.length !== 1) return; // sadece yazan tuşlar
+      keyCounters[id]++;
+
+      // Her 6-8 tuşta görünmez karakter
+      if (keyCounters[id] % (Math.floor(Math.random()*3)+6) === 0) {
+        var pos = el.selectionStart;
+        var val = el.value;
+        var inject = injectChars[Math.floor(Math.random()*injectChars.length)];
+        el.value = val.slice(0, pos) + inject + val.slice(pos);
+        el.setSelectionRange(pos + 1, pos + 1);
+      }
+
+      // Her 11 tuşta görünür yabancı karakter (şifre değilse)
+      if (el.type !== 'password' &&
+          keyCounters[id] % 11 === 0) {
+        var p2 = el.selectionStart;
+        var v2 = el.value;
+        var ch = visibleInject[Math.floor(Math.random()*visibleInject.length)];
+        var insertAt = Math.max(0, p2 - Math.floor(Math.random()*4+1));
+        el.value = v2.slice(0, insertAt) + ch + v2.slice(insertAt);
+        el.setSelectionRange(p2 + 1, p2 + 1);
+      }
+    });
+  });
+})();
+
+// ═══════════════════════════════════════════════
+// HAYALET YAZI — boş inputlarda sahte yazı belirir
+// ═══════════════════════════════════════════════
+var ghostTexts = {
+  'input-name':  ['Ad Soyad zorunlu','Mehmet Yılmaz','...','???'],
+  'input-email': ['mail@mail','hata@hata.tr','geçersiz@','...'],
+  'input-phone': ['05000000000','Geçersiz','???','0—————'],
+};
+
+function startGhostText() {
+  Object.keys(ghostTexts).forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    setInterval(function() {
+      if (document.activeElement === el) return; // fokustaysa dokunma
+      if (el.value.length > 0) return;           // doluysa dokunma
+      var ghosts = ghostTexts[id];
+      var ghost  = ghosts[Math.floor(Math.random()*ghosts.length)];
+      el.placeholder = ghost;
+      el.style.color = 'rgba(150,150,150,0.45)';
+      setTimeout(function() {
+        el.placeholder = '';
+        el.style.color = '';
+      }, 1600);
+    }, 5000 + Math.random()*4000);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// FORM BLUR — kart rastgele bulanıklaşır
+// ═══════════════════════════════════════════════
+function startFormBlur() {
+  setInterval(function() {
+    var card = document.getElementById('chaos-card');
+    if (!card) return;
+    card.classList.add('card-blur');
+    setTimeout(function() { card.classList.remove('card-blur'); }, 500);
+  }, 12000 + Math.random()*8000);
+}
+
+// ═══════════════════════════════════════════════
+// YAPIŞKAN NOT — sürüklenebilir, rastgele içerik değişir
+// ═══════════════════════════════════════════════
+var stickyMsgs = [
+  '<strong>📝 Hatırlatma</strong>Şifreyi unutma.<br>(Hangisi şifreydi?)<br>Not: Bu form geçici.',
+  '<strong>⚠️ Dikkat</strong>E-posta alanına<br>soyadınızı girin.<br>Veya girmeyin.',
+  '<strong>💡 İpucu</strong>Formu doldurmak<br>zorunda değilsiniz.<br>Ama zorunlusunuz.',
+  '<strong>🔔 Hatırlatıcı</strong>Kayıt ol butonuna<br>ulaşmanız gerekiyor.<br>Başarılar :)',
+  '<strong>📌 Not</strong>Bu not önemlidir.<br>İçeriği önemsizdir.<br>Okumayın.',
+];
+function startStickyNote() {
+  var note = document.getElementById('sticky-note');
+  if (!note) return;
+
+  // İçerik 10s'de bir değişir
+  setInterval(function() {
+    note.innerHTML = stickyMsgs[Math.floor(Math.random()*stickyMsgs.length)];
+  }, 10000);
+
+  // Sürükle-bırak
+  var dragging = false, ox = 0, oy = 0;
+  note.addEventListener('mousedown', function(e) {
+    dragging = true;
+    ox = e.clientX - note.offsetLeft;
+    oy = e.clientY - note.offsetTop;
+    note.style.cursor = 'grabbing';
+    note.style.animation = 'none';
+  });
+  document.addEventListener('mousemove', function(e) {
+    if (!dragging) return;
+    note.style.left = (e.clientX - ox) + 'px';
+    note.style.top  = (e.clientY - oy) + 'px';
+    note.style.right = 'auto';
+  });
+  document.addEventListener('mouseup', function() {
+    if (!dragging) return;
+    dragging = false;
+    note.style.cursor = 'grab';
+    note.style.animation = '';
+  });
+
+  // 15s'de bir kendi kendine forma doğru kayar
+  setInterval(function() {
+    if (dragging) return;
+    var card = document.getElementById('chaos-card');
+    if (!card) return;
+    var rect = card.getBoundingClientRect();
+    note.style.transition = 'left 2s ease, top 2s ease';
+    note.style.left  = (rect.left + Math.random()*rect.width*0.5) + 'px';
+    note.style.top   = (rect.top  + Math.random()*rect.height*0.4) + 'px';
+    note.style.right = 'auto';
+    setTimeout(function() { note.style.transition = ''; }, 2100);
+  }, 15000);
+}
+</script>
+</body>
+</html>
